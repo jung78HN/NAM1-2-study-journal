@@ -45,6 +45,8 @@ npm run preview
 
 `npm test`는 폼 규칙, 필터, 주소 값의 형식을 확인합니다. `npm run build`는 배포할 파일을 `dist/`에 만듭니다. `npm run preview`는 그 배포 결과를 로컬에서 보여줍니다.
 
+브라우저 자동 검증은 `npx playwright install chromium`을 한 번 실행한 뒤 `npm run test:e2e`로 수행합니다. 이 테스트는 Supabase 응답을 흉내 내므로 실제 원격 DB 검증은 아래 공개 주소 순서로 따로 진행합니다.
+
 ## 3. 화면 경로
 
 | 사이트 주소 끝부분 | 화면 | 시연 |

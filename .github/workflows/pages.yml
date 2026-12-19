@@ -26,6 +26,8 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
       - run: npm run build
       - name: Upload Pages build
         if: env.VITE_SUPABASE_URL != '' && env.VITE_SUPABASE_PUBLISHABLE_KEY != ''
