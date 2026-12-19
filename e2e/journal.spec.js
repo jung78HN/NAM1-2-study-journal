@@ -32,24 +32,25 @@ async function mockSupabase(page) {
     });
     if (url.pathname === '/auth/v1/user') return json(user);
     if (url.pathname !== '/rest/v1/study_entries') return json({ message: 'unexpected route' }, 404);
+    const row = (value) => request.headers().accept?.includes('pgrst.object+json') ? value : [value];
     if (nextFailure) {
       nextFailure = false;
-      return json({ message: 'test request failed' }, 503);
+      return json({ message: 'test request failed' }, 400);
     }
     if (method === 'GET') return json(entry ? [entry] : []);
     if (method === 'POST') {
       notifySave();
       await pendingSave;
       entry = { ...request.postDataJSON(), id: entryId, created_at: '2026-12-19T03:00:00Z' };
-      return json([entry], 201);
+      return json(row(entry), 201);
     }
     if (method === 'PATCH' && entry) {
       entry = { ...entry, ...request.postDataJSON() };
-      return json([entry]);
+      return json(row(entry));
     }
     if (method === 'DELETE' && entry) {
       entry = null;
-      return json([{ id: entryId }]);
+      return json(row({ id: entryId }));
     }
     return json([]);
   });
