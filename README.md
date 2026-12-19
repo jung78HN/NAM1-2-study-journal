@@ -1,1 +1,105 @@
-# NAM1-2-study-journal
+# 한 줄씩 | 웹 개발 학습 일지
+
+NAM1-2 ‘버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만들기’ 과제입니다. 공부한 내용을 하루 한 건씩 기록하며 React의 **사용자 이벤트 → 상태 변경 → 화면 렌더링** 흐름을 확인합니다.
+
+- [GitHub 소스 코드](https://github.com/jung78HN/NAM1-2-study-journal)
+- 공개 실행 주소는 Supabase 연동과 배포 완료 후 기입합니다.
+
+## 기술 스택
+
+React 19, JavaScript, React Router 7, Vite 7, 순수 CSS, Supabase Database 및 Auth를 사용합니다. Node.js 22.12 이상과 npm이 필요합니다. Windows에서는 PowerShell 정책 때문에 npm 명령이 막히면 같은 명령에서 `npm`을 `npm.cmd`로 바꾸세요.
+
+## 1. Supabase 설정
+
+1. Supabase에서 이 과제 전용 프로젝트를 만듭니다.
+2. SQL Editor에서 [supabase/schema.sql](supabase/schema.sql)을 실행합니다. `public.study_entries` 테이블, 소유자 인덱스, 기록 단위 권한 정책을 생성합니다.
+3. Authentication 설정에서 **Allow anonymous sign-ins**를 켭니다. 처음 기록을 조회하거나 저장할 때 브라우저에 익명 세션이 생성됩니다. 과제 평가자가 새 브라우저에서 열면 자기 기록만 볼 수 있는 빈 일지로 시작합니다.
+4. 프로젝트 URL과 **Publishable key**를 확인합니다. Secret 및 service_role 키는 앱에 입력하지 않습니다.
+5. 프로젝트 폴더에서 예제 파일을 복사해 `.env`를 만듭니다. 기존 `.env`가 있다면 편집하세요.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+```dotenv
+VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+```
+
+`VITE_`로 시작하는 값은 빌드된 앱에서 읽을 수 있습니다. 기록 접근은 SQL의 RLS 정책이 제어합니다. `.env`는 Git에서 제외합니다. 세션을 저장한 브라우저의 데이터를 지우면 기존 익명 기록에 다시 접근할 수 없으므로 평가에는 테스트 기록을 사용합니다.
+
+## 2. 내 컴퓨터에서 실행
+
+```powershell
+npm install
+npm run dev
+```
+
+터미널의 Local 주소를 Edge에서 엽니다. React/Vite 앱은 npm 개발 서버에서 실행합니다. 환경변수를 고친 경우 Ctrl+C로 개발 서버를 종료한 뒤 다시 실행하세요.
+
+```powershell
+npm test
+npm run build
+npm run preview
+```
+
+`npm test`는 폼 규칙, 필터, 주소 값의 형식을 확인합니다. `npm run build`는 배포할 파일을 `dist/`에 만듭니다. `npm run preview`는 그 배포 결과를 로컬에서 보여줍니다.
+
+## 3. 화면 경로
+
+| 사이트 주소 끝부분 | 화면 | 시연 |
+| --- | --- | --- |
+| `#/` | 홈 | 첫 화면에서 일지와 새 기록 버튼 선택 |
+| `#/entries` | 목록 | 기술 선택으로 목록과 개수 변경 |
+| `#/entries/new` | 등록 | 입력 미리보기, 필수값 검사, 저장 |
+| `#/entries/:id` | 상세 | 주소의 기록 ID로 조회, 수정 및 삭제 |
+| `#/entries/:id/edit` | 수정 | 기존 입력값을 불러와 바꾼 뒤 저장 |
+| `#/guide` | 이용 안내 | 일지 작성 순서와 익명 세션 안내 |
+| `#/*` | 잘못된 주소 | 오류 메시지와 홈 이동 링크 |
+
+`#` 이후는 React Router가 읽습니다. GitHub Pages처럼 정적 호스팅하는 서버에서도 상세 주소 새로고침이 같은 SPA의 시작 파일을 엽니다.
+
+## 4. 폴더와 데이터 흐름
+
+| 위치 | 역할 |
+| --- | --- |
+| `src/pages/` | URL마다 보여 주는 화면 |
+| `src/components/` | 공통 레이아웃, 기본 UI, 입력 폼, 테마 |
+| `src/hooks/useEntries.js` | 목록 및 상세 요청, 진행 상태, 재시도, 이전 요청 정리 |
+| `src/lib/` | Supabase 쿼리, 폼 규칙 및 필터 |
+| `supabase/schema.sql` | 테이블과 각 사용자의 기록 접근 정책 |
+| `test/entryRules.test.js` | 입력값, 필터, 주소 검사 테스트 |
+
+1. 입력 이벤트가 `EntryForm`의 state를 수정하면 `Field`와 `EntryCard` 미리보기가 바뀝니다.
+2. 목록에 도착하면 `useEntries`가 쿼리를 보냅니다. 응답을 state에 저장하면 `Loading`, `ErrorState`, `EmptyState`, 기록 UI 중 해당 화면을 렌더링합니다.
+3. 기술 필터를 바꾸면 `useMemo`가 해당 기술의 기록을 다시 계산합니다. 원격 재조회 없이 목록과 개수가 바뀝니다.
+4. 저장 버튼을 누르면 폼 검증 후 Supabase 등록 또는 수정 요청을 보냅니다. 처리 중에는 버튼이 잠기고, 성공하면 상세 화면으로 이동해 저장 메시지를 표시합니다.
+5. 상세에서 삭제를 확인하면 Supabase에서 기록을 지우고 목록으로 돌아갑니다.
+6. 테마 버튼을 누르면 Context의 공유 상태로 전체 색상이 바뀝니다. 화면 전환 효과는 운영체제에서 모션 줄이기를 설정하면 꺼집니다.
+
+재사용 컴포넌트는 Button, PageHeading, Field, Loading, ErrorState, EmptyState, RequestState, Category, EntryCard, EntryForm입니다. 모두 props를 받아 표시나 동작을 바꿉니다.
+
+## 5. 배포
+
+### GitHub Pages
+
+Settings → Pages → Build and deployment에서 **GitHub Actions**를 선택합니다. Settings → Secrets and variables → Actions → **Variables**에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`를 등록합니다. Actions → Verify and deploy → Run workflow를 실행합니다. 워크플로는 두 값이 없을 때 테스트와 빌드까지만 실행합니다.
+
+### Vercel
+
+GitHub 저장소를 Vercel에서 가져옵니다. Vite를 선택하고 환경변수 두 값을 Production에 등록한 다음 Deploy를 누릅니다. 설정을 바꾼 뒤에는 다시 배포해야 반영됩니다.
+
+## 6. 공개 주소 검증 순서
+
+| 조작 | 확인할 결과 |
+| --- | --- |
+| 새 브라우저에서 목록 열기 | 로딩 이후 첫 기록 안내가 표시됨 |
+| 아무것도 입력하지 않고 저장 | 제목과 내용 아래 오류가 표시됨 |
+| 제목·기술·내용 입력 후 저장 | 미리보기 변경, 저장 중 표시, 상세 이동과 성공 메시지 |
+| 목록에서 React 선택 | 해당 기술과 결과 개수 확인 |
+| 존재하는 기록의 상세 주소 새로고침 | 동일 기록을 Supabase에서 다시 조회 |
+| 상세에서 수정 후 저장 | 바뀐 내용과 수정 성공 메시지 확인 |
+| 삭제 → 취소 → 삭제 확인 | 취소 시 그대로 유지, 확인 후 목록에서 제거 |
+| 주소에 `#/unknown` 입력 | 잘못된 주소 안내 표시 |
+| 네트워크를 잠시 끊은 뒤 목록 열기 | 에러 표시와 다시 시도 버튼 확인 |
+| 별도 브라우저에서 같은 상세 주소 열기 | 독립 익명 세션에서 기존 기록이 보이지 않음 |
