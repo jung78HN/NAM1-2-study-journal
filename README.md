@@ -8,6 +8,7 @@ NAM1-2 ‘버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만
 ## 미션 수행 자료
 
 - [초보자용 미션 보충설명 (PDF)](docs/NAM1-2-beginner-guide.pdf) · 화면 이동, 제목 입력과 미리보기, Supabase 저장, 평가 질문과 답변을 그림과 함께 설명합니다.
+- [공개 배포 실동작 재검수](docs/deployment-verification.md) · 2026년 12월 20일 공개 사이트의 화면 변화와 실제 Supabase 응답을 기록했습니다.
 
 ## 기술 스택
 
@@ -85,6 +86,30 @@ npm run preview
 6. 테마 버튼을 누르면 Context의 공유 상태로 전체 색상이 바뀝니다. 화면 전환 효과는 운영체제에서 모션 줄이기를 설정하면 꺼집니다.
 
 재사용 컴포넌트는 Button, PageHeading, Field, Loading, ErrorState, EmptyState, RequestState, Category, EntryCard, EntryForm입니다. 모두 props를 받아 표시나 동작을 바꿉니다.
+
+### props와 state를 어디에 두었나요?
+
+[EntryEditor](src/pages/EntryEditor.jsx)는 등록 화면에 빈 값, 수정 화면에 조회한 값을 `initial` props로 넘기고, 저장 동작은 `onSave` props로 전달합니다. [EntryForm](src/components/EntryForm.jsx)은 입력값 `values`, 입력 오류 `errors`, 제출 중 여부 `submitting`을 state로 기억합니다. 입력칸과 미리보기가 같은 제목을 써야 하므로 두 UI의 공통 부모인 폼이 값을 갖습니다.
+
+제목을 입력하면 입력칸이 props로 전달받은 `onChange`를 호출합니다. 폼의 `setValues`가 state를 바꾸면, 폼이 입력칸의 `value`와 미리보기 카드의 `entry` props에 새 값을 전달합니다. 현재 제목과 미리보기가 함께 바뀌는 이유입니다.
+
+### useEffect와 조회는 어떻게 연결되나요?
+
+[useEntries](src/hooks/useEntries.js)의 `useEffect` 의존성은 `[id, enabled, attempt]`입니다. 화면이 처음 표시된 뒤 조회하고, 아래 값 중 하나가 바뀌면 조회 조건을 다시 확인합니다.
+
+| 값 | 동작 |
+| --- | --- |
+| `id` | 기록 ID가 없으면 목록, 유효한 ID가 있으면 해당 기록을 조회합니다. 형식이 잘못된 ID는 요청을 보내기 전에 걸러냅니다. |
+| `enabled` | 조회를 할지 결정합니다. 새 기록 폼에서는 꺼 두고, 수정 화면에서 기존 값을 읽을 때 켭니다. |
+| `attempt` | ‘다시 시도’를 누르면 값이 증가해 같은 주소에서도 다시 조회합니다. |
+
+화면을 떠나거나 조회 조건이 바뀌면 `AbortController`로 이전 요청을 취소합니다. 응답이 오면 조회 상태를 갱신하고, 목록과 상세의 공통 UI가 성공·오류·빈 데이터를 구분해 보여 줍니다. 그동안은 로딩 안내가 표시됩니다. 저장 요청은 사용자가 저장 버튼을 누를 때 폼의 제출 함수에서 실행합니다.
+
+### Supabase를 선택한 이유
+
+이 앱은 한 종류의 학습 기록을 만들고 조회·수정·삭제하는 서비스입니다. Supabase의 PostgreSQL 테이블 하나에 기록을 저장하고, 같은 서비스의 Auth로 게스트 세션을 만들 수 있어 별도 서버를 운영할 필요가 없었습니다. 평가자는 가입 양식을 작성하지 않아도 게스트로 접속해 체험할 수 있습니다.
+
+[테이블과 접근 정책](supabase/schema.sql)에 기록을 만든 사람의 `user_id`를 저장하고, 현재 로그인 사용자의 ID와 일치하는 행에만 읽기·쓰기 권한을 줍니다. [Supabase 연동 코드](src/lib/entries.js)에서 이 테이블을 사용하므로 React에선 입력과 화면 상태를 관리하는 데 집중할 수 있습니다.
 
 ### 보너스 과제
 
