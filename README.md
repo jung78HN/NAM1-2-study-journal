@@ -5,6 +5,10 @@ NAM1-2 ‘버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만
 - [GitHub 소스 코드](https://github.com/jung78HN/NAM1-2-study-journal)
 - [공개 실행 사이트](https://jung78hn.github.io/NAM1-2-study-journal/)
 
+## 미션 수행 자료
+
+- [초보자용 미션 보충설명 (PDF)](docs/NAM1-2-beginner-guide.pdf) · 화면 이동, 제목 입력과 미리보기, Supabase 저장, 평가 질문과 답변을 그림과 함께 설명합니다.
+
 ## 기술 스택
 
 React 19, JavaScript, React Router 7, Vite 7, 순수 CSS, Supabase Database 및 Auth를 사용합니다. Node.js 22.12 이상과 npm이 필요합니다. Windows에서는 PowerShell 정책 때문에 npm 명령이 막히면 같은 명령에서 `npm`을 `npm.cmd`로 바꾸세요.
