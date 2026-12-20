@@ -28,6 +28,16 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Verify the browser build rejects a secret key
+        shell: bash
+        env:
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_secret_invalid_test_fixture
+        run: |
+          if npm run build > "$RUNNER_TEMP/rejected-key-build.log" 2>&1; then
+            echo 'The build accepted a secret-key fixture.' >&2
+            exit 1
+          fi
+          grep -F 'requires a Supabase publishable key' "$RUNNER_TEMP/rejected-key-build.log"
       - run: npm run build
       - name: Upload Pages build
         if: env.VITE_SUPABASE_URL != '' && env.VITE_SUPABASE_PUBLISHABLE_KEY != ''

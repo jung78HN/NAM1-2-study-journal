@@ -26,7 +26,7 @@ VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 ```
 
-`VITE_`로 시작하는 값은 빌드된 앱에서 읽을 수 있습니다. 기록 접근은 SQL의 RLS 정책이 제어합니다. `.env`는 Git에서 제외합니다. 세션을 저장한 브라우저의 데이터를 지우면 기존 익명 기록에 다시 접근할 수 없으므로 평가에는 테스트 기록을 사용합니다.
+`VITE_`로 시작하는 값은 빌드된 앱에서 읽을 수 있습니다. 이 프로젝트의 Vite 설정은 `VITE_SUPABASE_PUBLISHABLE_KEY`에 `sb_publishable_` 형식의 공개 키만 허용합니다. 기록 접근은 SQL의 RLS 정책이 제어합니다. `.env`는 Git에서 제외합니다. 세션을 저장한 브라우저의 데이터를 지우면 기존 익명 기록에 다시 접근할 수 없으므로 평가에는 테스트 기록을 사용합니다.
 
 ## 2. 내 컴퓨터에서 실행
 
