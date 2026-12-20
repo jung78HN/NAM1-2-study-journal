@@ -3,7 +3,7 @@
 NAM1-2 ‘버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만들기’ 과제입니다. 공부한 내용을 하루 한 건씩 기록하며 React의 **사용자 이벤트 → 상태 변경 → 화면 렌더링** 흐름을 확인합니다.
 
 - [GitHub 소스 코드](https://github.com/jung78HN/NAM1-2-study-journal)
-- 공개 실행 주소는 Supabase 연동과 배포 완료 후 기입합니다.
+- [공개 실행 사이트](https://jung78hn.github.io/NAM1-2-study-journal/)
 
 ## 기술 스택
 
