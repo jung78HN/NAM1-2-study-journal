@@ -61,6 +61,9 @@ export async function removeEntry(id) {
 }
 
 export function requestMessage(error, fallback) {
+  if (error?.code === 'anonymous_provider_disabled' || error?.code === 'signup_disabled') {
+    return '학습 일지 연결에 필요한 Supabase 익명 로그인이 꺼져 있습니다. 운영자에게 설정 확인을 요청해 주세요.';
+  }
   return error instanceof Error && (
     error.message.startsWith('Supabase 연결 설정') ||
     error.message.endsWith('주세요.')
