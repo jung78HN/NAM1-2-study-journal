@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getEntry, listEntries, requestMessage } from '../lib/entries.js';
+import { getEntry, listEntries } from '../lib/entries.js';
+import { requestMessage } from '../lib/supabase.js';
 import { isEntryId } from '../lib/entryRules.js';
 
 const loading = { status: 'loading', data: null, message: '' };

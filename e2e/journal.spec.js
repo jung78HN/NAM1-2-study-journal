@@ -12,6 +12,7 @@ const jwt = [
 async function mockSupabase(page) {
   let entry = null;
   let nextFailure = false;
+  let entryRequests = 0;
   let releaseSave;
   let notifySave;
   const pendingSave = new Promise((resolve) => { releaseSave = resolve; });
@@ -31,7 +32,9 @@ async function mockSupabase(page) {
       access_token: jwt, refresh_token: 'fixture-refresh-token', expires_in: 3600, expires_at, token_type: 'bearer', user,
     });
     if (url.pathname === '/auth/v1/user') return json(user);
+    if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers });
     if (url.pathname !== '/rest/v1/study_entries') return json({ message: 'unexpected route' }, 404);
+    entryRequests++;
     const row = (value) => request.headers().accept?.includes('pgrst.object+json') ? value : [value];
     if (nextFailure) {
       nextFailure = false;
@@ -54,12 +57,13 @@ async function mockSupabase(page) {
     }
     return json([]);
   });
-  return { saveStarted, releaseSave, failNext: () => { nextFailure = true; } };
+  return { saveStarted, releaseSave, failNext: () => { nextFailure = true; }, entryRequests: () => entryRequests };
 }
 
 test('기록 한 건의 등록, 조회, 수정, 삭제와 폼 상태를 확인한다', async ({ page }) => {
   const db = await mockSupabase(page);
   await page.goto('/#/entries');
+  await page.getByRole('button', { name: '게스트로 로그인' }).click();
   await expect(page.getByRole('heading', { name: '아직 학습 기록이 없습니다' })).toBeVisible();
   await page.getByRole('link', { name: '첫 기록 쓰기' }).click();
   await page.getByRole('button', { name: '기록 저장' }).click();
@@ -110,6 +114,7 @@ test('조회 실패에서 재시도하고 잘못된 주소와 테마를 확인�
   const db = await mockSupabase(page);
   db.failNext();
   await page.goto('/#/entries');
+  await page.getByRole('button', { name: '게스트로 로그인' }).click();
   await expect(page.getByRole('alert')).toContainText('기록을 불러오지 못했습니다');
   await page.getByRole('button', { name: '다시 시도' }).click();
   await expect(page.getByRole('heading', { name: '아직 학습 기록이 없습니다' })).toBeVisible();
@@ -121,4 +126,29 @@ test('조회 실패에서 재시도하고 잘못된 주소와 테마를 확인�
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('로그인 전 기록 경로를 보호하고 로그인 후 돌아오며 로그아웃하면 다시 보호한다', async ({ page }) => {
+  const db = await mockSupabase(page);
+  const protectedPath = '/#/entries/' + entryId + '/edit';
+  await page.goto(protectedPath);
+  await expect(page).toHaveURL(/#\/login$/);
+  await expect(page.getByRole('heading', { name: '학습 일지 로그인' })).toBeVisible();
+  expect(db.entryRequests()).toBe(0);
+
+  await page.getByRole('button', { name: '게스트로 로그인' }).click();
+  await expect(page).toHaveURL(new RegExp('#/entries/' + entryId + '/edit$'));
+  await expect(page.getByRole('heading', { name: '수정할 기록을 찾을 수 없습니다' })).toBeVisible();
+  expect(db.entryRequests()).toBeGreaterThan(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '수정할 기록을 찾을 수 없습니다' })).toBeVisible();
+
+  await page.getByRole('link', { name: '게스트 세션' }).click();
+  await page.getByRole('button', { name: '로그아웃', exact: true }).click();
+  await page.getByRole('button', { name: '로그아웃 확인' }).click();
+  await expect(page.getByRole('heading', { name: '학습 일지 로그인' })).toBeVisible();
+  const requestsBefore = db.entryRequests();
+  await page.goto(protectedPath);
+  await expect(page).toHaveURL(/#\/login$/);
+  expect(db.entryRequests()).toBe(requestsBefore);
 });

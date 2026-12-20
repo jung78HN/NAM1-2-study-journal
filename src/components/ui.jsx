@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 
 export function Button({ children, to, tone = 'primary', type = 'button', ...props }) {
@@ -57,7 +58,7 @@ export function Category({ value }) {
   return <span className="category">{value}</span>;
 }
 
-export function EntryCard({ entry, preview = false }) {
+export const EntryCard = memo(function EntryCard({ entry, preview = false }) {
   return <article className="entry-card">
     <div className="entry-top">
       <Category value={entry.category} />
@@ -66,4 +67,4 @@ export function EntryCard({ entry, preview = false }) {
     <h2>{(preview || !entry.id) ? entry.title : <Link to={'/entries/' + entry.id}>{entry.title}</Link>}</h2>
     <p>{entry.content}</p>
   </article>;
-}
+});

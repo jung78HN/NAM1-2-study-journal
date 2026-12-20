@@ -2,9 +2,11 @@ import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Button } from './ui.jsx';
 import { useTheme } from './Theme.jsx';
+import { useAuth } from './Auth.jsx';
 
 export function Layout() {
   const { dark, toggle } = useTheme();
+  const { user } = useAuth();
   const { pathname } = useLocation();
   const main = useRef(null);
 
@@ -25,6 +27,7 @@ export function Layout() {
           <NavLink to="/" end>홈</NavLink>
           <NavLink to="/entries">학습 일지</NavLink>
           <NavLink to="/guide">이용 안내</NavLink>
+          <NavLink to="/login">{user ? '게스트 세션' : '로그인'}</NavLink>
         </nav>
         <Button tone="secondary" onClick={toggle} aria-pressed={dark}>다크 모드</Button>
       </div>

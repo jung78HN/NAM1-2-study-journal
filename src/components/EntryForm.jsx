@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { categories, limits, validateEntry } from '../lib/entryRules.js';
-import { requestMessage } from '../lib/entries.js';
+import { requestMessage } from '../lib/supabase.js';
 import { Button, EntryCard, ErrorState, Field } from './ui.jsx';
 
 export function EntryForm({ initial, onSave, cancelTo }) {

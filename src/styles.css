@@ -147,7 +147,7 @@ footer span { margin-left: .45rem; font-weight: 400; }
 
 @media (max-width: 640px) {
   .header-inner { min-height: auto; padding: .75rem 0; flex-wrap: wrap; }
-  nav { order: 3; width: 100%; }
+  nav { order: 3; width: 100%; flex-wrap: wrap; }
   .page-heading { flex-wrap: wrap; align-items: start; }
   .editor { grid-template-columns: 1fr; }
   .hero { border-radius: 1.25rem; }

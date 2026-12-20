@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button, Category, ErrorState, PageHeading, RequestState } from '../components/ui.jsx';
 import { useEntries } from '../hooks/useEntries.js';
-import { removeEntry, requestMessage } from '../lib/entries.js';
+import { removeEntry } from '../lib/entries.js';
+import { requestMessage } from '../lib/supabase.js';
 
 export function EntryDetail() {
   const { id } = useParams();
