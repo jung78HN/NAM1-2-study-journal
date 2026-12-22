@@ -23,11 +23,13 @@ export function EntryForm({ initial, onSave, cancelTo }) {
     setErrors(validation);
     setMessage('');
     const firstInvalid = Object.keys(validation)[0];
+    // 검증 실패 시 첫 오류 입력칸으로 이동하고 저장 요청 전에 종료한다.
     if (firstInvalid) {
       event.currentTarget.elements.namedItem(firstInvalid)?.focus();
       return;
     }
     pending.current = true;
+    // 검증을 통과한 제출은 요청이 끝날 때까지 입력과 저장 버튼을 잠근다.
     setSubmitting(true);
     try {
       await onSave(entry);

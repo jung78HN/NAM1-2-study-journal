@@ -5,13 +5,18 @@ NAM1-2 ‘버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만
 - [GitHub 소스 코드](https://github.com/jung78HN/NAM1-2-study-journal)
 - [공개 실행 사이트](https://jung78hn.github.io/NAM1-2-study-journal/)
 
-## 미션 수행 자료
+## 평가 보완 및 제출 자료
 
-- [초보자용 미션 보충설명 (PDF)](docs/NAM1-2-beginner-guide.pdf) · 화면 이동, 제목 입력과 미리보기, Supabase 저장, 평가 질문과 답변을 그림과 함께 설명합니다.
-- [공개 배포 실동작 재검수](docs/deployment-verification.md) · 2026년 12월 20일 공개 사이트의 화면 변화와 실제 Supabase 응답을 기록했습니다.
+| 재평가 항목 | 확인 위치 |
+| --- | --- |
+| #5 배포 사이트 실동작 | [2026년 12월 20일 공개 사이트 CRUD 기록과 Supabase HTTP 응답](docs/deployment-verification.md). 등록 → 상세 새로고침 → 수정 → 삭제 후 재조회 결과를 확인할 수 있습니다. |
+| #11 props와 state | [props 전달과 상태 위치](#props와-state). 등록·수정 폼, 기술 필터, 조회 훅을 예로 설명합니다. |
+| #12 useEffect | [실행 시점과 정리](#useeffect-실행-시점과-정리). 기록 조회, 테마 적용, 세션 구독을 비교합니다. |
+| #16 Supabase 선택 및 연동 | [선택 근거와 설정 사례](#supabase-선택-근거와-연동-사례). 사용 기술, 익명 로그인 설정, 확인 방법을 설명합니다. |
 
-- [초등학생도 이해하는 그림 발표자료 (한글)](docs/NAM1-2-picture-presentation.hwpx) · 그대로 읽는 대본과 시연 순서, 예상 질문을 정리했습니다.
-- [미션 종합 검수표 (그림)](docs/NAM1-2-final-review.png) · 필수 기능 8개, 학습 목표 5개, 보너스 3개의 확인 근거입니다.
+- [초보자용 미션 보충설명 (PDF)](docs/NAM1-2-beginner-guide.pdf)
+- [초등학생도 이해하는 그림 발표자료 (한글)](docs/NAM1-2-picture-presentation.hwpx)
+- [미션 종합 검수표 (그림)](docs/NAM1-2-final-review.png)
 
 ## 기술 스택
 
@@ -55,64 +60,124 @@ npm run preview
 
 브라우저 자동 검증은 `npx playwright install chromium`을 한 번 실행한 뒤 `npm run test:e2e`로 수행합니다. 이 테스트는 Supabase 응답을 흉내 내므로 실제 원격 DB 검증은 아래 공개 주소 순서로 따로 진행합니다.
 
-## 3. 화면 경로
+## 3. 화면 경로와 보호 라우트
 
-| 사이트 주소 끝부분 | 화면 | 시연 |
+경로는 [main.jsx](src/main.jsx)의 `HashRouter`와 `Routes`에 등록됩니다. 공통 헤더와 메뉴는 [Layout](src/components/Layout.jsx)에 있습니다. 주소의 `#` 뒤 경로는 브라우저에서 해석되므로 GitHub Pages에서 상세 페이지를 새로고침할 때도 앱의 시작 HTML이 열립니다.
+
+| 주소 | 렌더링하는 컴포넌트 | 화면의 책임 |
 | --- | --- | --- |
-| `#/` | 홈 | 첫 화면에서 일지와 새 기록 버튼 선택 |
-| `#/login` | 게스트 로그인과 세션 | 게스트 로그인, 세션 확인, 로그아웃 |
-| `#/entries` | 목록 | 기술 선택으로 목록과 개수 변경 |
-| `#/entries/new` | 등록 | 입력 미리보기, 필수값 검사, 저장 |
-| `#/entries/:id` | 상세 | 주소의 기록 ID로 조회, 수정 및 삭제 |
-| `#/entries/:id/edit` | 수정 | 기존 입력값을 불러와 바꾼 뒤 저장 |
-| `#/guide` | 이용 안내 | 일지 작성 순서와 익명 세션 안내 |
-| `#/*` | 잘못된 주소 | 오류 메시지와 홈 이동 링크 |
+| `#/` | [Home](src/pages/StaticPages.jsx) | 홈에서 일지와 새 기록으로 이동 |
+| `#/login` | [Login](src/pages/Login.jsx) | 게스트 로그인, 세션 확인, 로그아웃 |
+| `#/entries` | [EntryList](src/pages/EntryList.jsx) | 목록 요청, 기술 필터, 결과 개수 |
+| `#/entries/new` | [EntryEditor](src/pages/EntryEditor.jsx) | 빈 폼과 미리보기, 등록 |
+| `#/entries/:id` | [EntryDetail](src/pages/EntryDetail.jsx) | ID로 상세 조회, 수정 링크, 삭제 확인 |
+| `#/entries/:id/edit` | [EntryEditor](src/pages/EntryEditor.jsx) | 해당 기록을 조회해 폼을 채우고 수정 |
+| `#/guide` | [Guide](src/pages/StaticPages.jsx) | 작성 순서와 게스트 세션 안내 |
+| `#/*` | [NotFound](src/pages/StaticPages.jsx) | 등록되지 않은 주소 안내와 홈 링크 |
 
-`#` 이후는 React Router가 읽습니다. GitHub Pages처럼 정적 호스팅하는 서버에서도 상세 주소 새로고침이 같은 SPA의 시작 파일을 엽니다.
+[RequireAuth](src/components/Auth.jsx)는 목록·상세·등록·수정의 공통 보호 라우트입니다. 세션을 확인하는 동안 로딩 UI를 띄우고, 세션이 없으면 요청한 경로를 `returnTo`에 저장해 로그인으로 이동합니다. 로그인 성공 후 `Login`이 그 경로로 돌려보냅니다.
+
+**상세 화면 예시** · 목록 카드 클릭 → `#/entries/기록ID` 매칭 → `EntryDetail`이 `useParams`로 ID 읽기 → `useEntries(id)`가 요청 상태 갱신 → 로딩 UI에서 제목·내용 또는 안내 UI로 전환.
 
 ## 4. 폴더와 데이터 흐름
 
-| 위치 | 역할 |
+| 위치 | 책임 | 대표 파일 |
+| --- | --- | --- |
+| `src/pages/` | 주소에 대응하는 화면과 저장·삭제 뒤 이동을 결정 | [EntryList](src/pages/EntryList.jsx), [EntryDetail](src/pages/EntryDetail.jsx), [EntryEditor](src/pages/EntryEditor.jsx) |
+| `src/components/` | 페이지에서 넘겨준 데이터로 폼·카드·상태 안내 표시 | [EntryForm](src/components/EntryForm.jsx), [ui.jsx](src/components/ui.jsx) |
+| `src/hooks/` | 목록·상세·수정 화면에 조회 상태와 재시도 공유 | [useEntries.js](src/hooks/useEntries.js) |
+| `src/lib/` | Supabase 호출, 필터 및 폼 검증 규칙 | [entries.js](src/lib/entries.js), [entryRules.js](src/lib/entryRules.js) |
+| `supabase/` | 테이블 정의와 사용자별 기록 접근 정책 | [schema.sql](supabase/schema.sql) |
+
+페이지는 **무엇을 보여 주고 어디로 이동할지** 결정하고, 훅은 **언제 조회하고 재시도할지** 관리합니다. 예를 들어 목록에서 상세로 이동하면 목록 화면이 사라질 때 훅이 이전 요청을 취소합니다. 상세와 수정 화면도 같은 정리·재시도 로직을 사용합니다.
+
+### CRUD 처리 위치
+
+| 기능 | 화면과 이벤트 | Supabase 호출 및 화면 반영 |
+| --- | --- | --- |
+| 등록 | `EntryEditor`가 빈 초깃값을 `EntryForm`에 전달하고, 유효한 폼을 저장 | `saveEntry(entry)` → `insert` → 새 ID의 상세로 이동 |
+| 목록 조회 | `EntryList`가 `useEntries()` 호출 | `listEntries` → 최신순 조회 → 목록과 개수 표시. 기술 필터는 가져온 데이터 안에서 적용 |
+| 상세 조회 | `EntryDetail`이 주소 ID로 `useEntries(id)` 호출 | `getEntry(id)` → ID로 한 건 조회 → 제목·기술·내용 표시 |
+| 수정 | `EntryEditor`가 기존 기록을 읽어 폼의 초깃값으로 전달 | `saveEntry(entry, id)` → 해당 ID에 `update` → 같은 상세로 복귀 |
+| 삭제 | `EntryDetail`에서 삭제 확인을 누름 | `removeEntry(id)` → 해당 ID에 `delete` → 목록으로 돌아가 성공 문구 표시 |
+
+DB 함수는 [entries.js](src/lib/entries.js)에 있습니다. [브라우저 테스트](e2e/journal.spec.js)는 모의 Supabase 응답으로 폼 검증, CRUD, 오류와 재시도, 보호 라우트를 확인합니다.
+
+### 폼 검증과 제출 중 상태
+
+[EntryForm](src/components/EntryForm.jsx)이 [validateEntry](src/lib/entryRules.js)를 호출합니다. 제목과 내용은 양 끝 공백을 지운 뒤 각각 1~80자, 1~2,000자여야 합니다. 기술은 HTML, CSS, JavaScript, React, 기타 중 하나입니다.
+
+- 검증 실패 시 각 필드 밑에 오류를 표시하고 첫 오류 필드에 초점을 옮깁니다. 오류를 고쳐 다시 제출할 수 있습니다.
+- 검증 통과 시 `submitting`을 켜고 저장을 요청합니다. 입력과 저장 버튼이 잠기고 버튼 문구가 ‘저장 중…’으로 바뀝니다. 요청이 실패하면 입력을 유지하고 오류 문구와 다시 누를 수 있는 저장 버튼을 표시합니다.
+
+### 공통 상태 메시지와 재시도
+
+[RequestState](src/components/ui.jsx)는 목록·상세·수정의 조회 상태를 받아 공통 UI를 선택합니다. 성공 데이터는 각 페이지가 직접 렌더링합니다.
+
+| 상태와 조건 | 화면 문구 또는 결과 | 다음 조작 |
+| --- | --- | --- |
+| 로딩 · 현재 ID와 시도 번호의 응답이 아직 없음 | 목록·상세 ‘기록을 불러오는 중입니다.’ / 수정 ‘수정할 기록을 불러오는 중입니다.’ | 응답까지 대기 |
+| 성공 · 목록에 기록이 있거나 상세 한 건을 받음 | 카드 목록·개수, 상세 본문 또는 기존 값이 채워진 수정 폼 | 조회·수정 등 화면별 작업 |
+| 오류 · 조회 요청 실패 | 기본 문구 ‘기록을 불러오지 못했습니다. 연결 또는 Supabase 설정을 확인해 주세요.’ | ‘다시 시도’로 `attempt`를 늘려 같은 조회 재실행 |
+| 빈 목록 · 조회한 배열이 비어 있음 | ‘아직 학습 기록이 없습니다’ | ‘첫 기록 쓰기’ |
+| 빈 상세/수정 · 조회 결과가 없거나 ID 형식이 잘못됨 | ‘기록을 찾을 수 없습니다’ / ‘수정할 기록을 찾을 수 없습니다’ | ‘목록으로’ |
+| 필터 결과 0개 · 목록 조회는 성공했지만 선택 기술에 해당하는 기록이 없음 | ‘이 기술의 기록이 없습니다’ | ‘필터 초기화’로 전체 기술 표시 |
+| 저장 실패 · 등록/수정 요청 실패 | 폼 안에 오류가 표시되고 입력이 유지됨 | 저장 버튼으로 다시 제출 |
+| 삭제 실패 · 삭제 요청 실패 | 상세의 삭제 확인 영역에 오류 표시 | ‘삭제 확인’으로 재시도하거나 ‘취소’ |
+
+### 재사용 컴포넌트
+
+| 컴포넌트 | 재사용하는 이유 |
 | --- | --- |
-| `src/pages/` | URL마다 보여 주는 화면 |
-| `src/components/` | 공통 레이아웃, 기본 UI, 입력 폼, 테마 |
-| `src/hooks/useEntries.js` | 목록 및 상세 요청, 진행 상태, 재시도, 이전 요청 정리 |
-| `src/lib/` | Supabase 쿼리, 폼 규칙 및 필터 |
-| `supabase/schema.sql` | 테이블과 각 사용자의 기록 접근 정책 |
-| `test/entryRules.test.js` | 입력값, 필터, 주소 검사 테스트 |
+| `Button` | 이동 링크와 동작 버튼에서 같은 스타일 사용 |
+| `PageHeading` | 제목·설명·화면별 동작 버튼을 같은 배치로 표시 |
+| `Field` | 입력·선택·여러 줄 입력에 라벨과 오류 연결을 공유 |
+| `Loading` | 로그인 확인과 기록 조회에 진행 표시 공유 |
+| `ErrorState` | 조회·저장·삭제 실패에 오류 표시 공유. 재시도 함수를 받으면 버튼 추가 |
+| `EmptyState` | 첫 기록 안내, 기록 없음, 필터 결과 없음에 제목·안내·동작 슬롯 공유 |
+| `RequestState` | 조회 상태에 따라 `Loading`, `ErrorState`, `EmptyState` 선택 |
+| `Category` | 카드와 상세에서 기술 배지 표시 |
+| `EntryCard` | 목록과 미리보기에 같은 카드 구조 사용 |
+| `EntryForm` | 등록과 수정에 같은 입력 UI, 검증, 미리보기 사용 |
 
-1. 입력 이벤트가 `EntryForm`의 state를 수정하면 `Field`와 `EntryCard` 미리보기가 바뀝니다.
-2. 목록에 도착하면 `useEntries`가 쿼리를 보냅니다. 응답을 state에 저장하면 `Loading`, `ErrorState`, `EmptyState`, 기록 UI 중 해당 화면을 렌더링합니다.
-3. 기술 필터를 바꾸면 `useMemo`가 해당 기술의 기록을 다시 계산합니다. 원격 재조회 없이 목록과 개수가 바뀝니다.
-4. 저장 버튼을 누르면 폼 검증 후 Supabase 등록 또는 수정 요청을 보냅니다. 처리 중에는 버튼이 잠기고, 성공하면 상세 화면으로 이동해 저장 메시지를 표시합니다.
-5. 상세에서 삭제를 확인하면 Supabase에서 기록을 지우고 목록으로 돌아갑니다.
-6. 테마 버튼을 누르면 Context의 공유 상태로 전체 색상이 바뀝니다. 화면 전환 효과는 운영체제에서 모션 줄이기를 설정하면 꺼집니다.
+### props와 state
 
-재사용 컴포넌트는 Button, PageHeading, Field, Loading, ErrorState, EmptyState, RequestState, Category, EntryCard, EntryForm입니다. 모두 props를 받아 표시나 동작을 바꿉니다.
+**props**는 부모가 자식에게 전달하는 값 또는 함수입니다. **state**는 입력값이나 요청 결과처럼 렌더링 사이에 기억해야 하는 값입니다. state를 가진 컴포넌트나 훅이 setter로 변경하면 React가 그 값을 사용하는 UI를 다시 그립니다.
 
-### props와 state를 어디에 두었나요?
+| 상태를 가진 곳 | state | 전달 또는 반영되는 곳 |
+| --- | --- | --- |
+| [EntryForm](src/components/EntryForm.jsx) | `values`, `errors`, `submitting`, `message` | `Field`에 `value`, `error`, `onChange`를 전달하고 `EntryCard`에 미리보기용 `entry` 전달 |
+| [EntryList](src/pages/EntryList.jsx) | `category` | 필터 `Field`의 `value`와 기록 목록·개수 계산에 사용 |
+| [useEntries](src/hooks/useEntries.js) | `response`, `attempt` | 훅을 호출한 페이지에 조회 결과와 `retry`를 반환. 페이지는 `RequestState`에 `request`를 전달 |
+| [ThemeProvider](src/components/Theme.jsx) | `dark` | Context로 테마 값과 전환 함수를 공유 |
 
-[EntryEditor](src/pages/EntryEditor.jsx)는 등록 화면에 빈 값, 수정 화면에 조회한 값을 `initial` props로 넘기고, 저장 동작은 `onSave` props로 전달합니다. [EntryForm](src/components/EntryForm.jsx)은 입력값 `values`, 입력 오류 `errors`, 제출 중 여부 `submitting`을 state로 기억합니다. 입력칸과 미리보기가 같은 제목을 써야 하므로 두 UI의 공통 부모인 폼이 값을 갖습니다.
+`EntryEditor`는 폼에 `initial`, `onSave`, `cancelTo`를 props로 넘깁니다. `EntryForm`은 `initial`에서 편집할 값을 state로 초기화합니다. 등록은 빈 값으로, 수정은 기존 기록으로 시작하며, `onSave`가 저장한 뒤 이동할 경로는 페이지가 결정합니다.
 
-제목을 입력하면 입력칸이 props로 전달받은 `onChange`를 호출합니다. 폼의 `setValues`가 state를 바꾸면, 폼이 입력칸의 `value`와 미리보기 카드의 `entry` props에 새 값을 전달합니다. 현재 제목과 미리보기가 함께 바뀌는 이유입니다.
+### 상태 변경이 화면에 반영되는 예
 
-### useEffect와 조회는 어떻게 연결되나요?
+1. 제목 입력 → `Field`가 받은 `onChange` 호출 → 폼의 `setValues` → 입력칸 `value`와 미리보기 카드 `entry`가 함께 바뀝니다.
+2. 기술 선택 → 목록의 `setCategory` → `useMemo`로 표시할 기록 계산 → 카드와 결과 개수가 바뀝니다.
+3. 기록 조회 응답 → 훅의 `setResponse` → 로딩에서 상세·목록, 빈 상태 또는 오류 UI로 바뀝니다.
+4. 테마 버튼 클릭 → `ThemeProvider`의 `dark` 변경 → Context 값과 문서의 `data-theme` 갱신 → 전체 색상이 바뀝니다. 운영체제에서 모션 줄이기를 켜면 화면 전환 효과가 꺼집니다.
 
-[useEntries](src/hooks/useEntries.js)의 `useEffect` 의존성은 `[id, enabled, attempt]`입니다. 화면이 처음 표시된 뒤 조회하고, 아래 값 중 하나가 바뀌면 조회 조건을 다시 확인합니다.
+### useEffect 실행 시점과 정리
 
-| 값 | 동작 |
-| --- | --- |
-| `id` | 기록 ID가 없으면 목록, 유효한 ID가 있으면 해당 기록을 조회합니다. 형식이 잘못된 ID는 요청을 보내기 전에 걸러냅니다. |
-| `enabled` | 조회를 할지 결정합니다. 새 기록 폼에서는 꺼 두고, 수정 화면에서 기존 값을 읽을 때 켭니다. |
-| `attempt` | ‘다시 시도’를 누르면 값이 증가해 같은 주소에서도 다시 조회합니다. |
+마운트 후 첫 화면이 반영되면 Effect가 실행됩니다. 이후 렌더링에서 의존성 값이 바뀌면 이전 정리 함수가 먼저 실행되고 새 값으로 Effect가 실행됩니다. 컴포넌트가 화면에서 제거되는 언마운트 시에도 반환된 정리 함수가 실행됩니다.
 
-화면을 떠나거나 조회 조건이 바뀌면 `AbortController`로 이전 요청을 취소합니다. 응답이 오면 조회 상태를 갱신하고, 목록과 상세의 공통 UI가 성공·오류·빈 데이터를 구분해 보여 줍니다. 그동안은 로딩 안내가 표시됩니다. 저장 요청은 사용자가 저장 버튼을 누를 때 폼의 제출 함수에서 실행합니다.
+| 코드 / 의존성 | 실행할 일 | 정리 동작 |
+| --- | --- | --- |
+| [useEntries.js](src/hooks/useEntries.js) · `[id, enabled, attempt]` | ID가 없으면 목록, 올바른 ID가 있으면 상세 조회. `enabled`가 꺼진 등록 폼이나 잘못된 ID에서는 요청 생략. ‘다시 시도’가 `attempt`를 증가시키면 다시 요청 | `AbortController`로 이전 요청 취소. 취소된 응답은 state에 반영하지 않음 |
+| [Theme.jsx](src/components/Theme.jsx) · `[dark]` | 처음 읽은 테마와 토글된 테마를 문서의 `data-theme` 및 `localStorage`에 적용 | Effect가 저장한 테마 설정은 새로고침 시 다시 읽음. 정리 함수는 반환하지 않음 |
+| [Auth.jsx](src/components/Auth.jsx) · `[]` | `AuthProvider`가 마운트되면 Supabase 세션 변경 구독을 등록. 이후 세션 이벤트를 받으면 인증 state 갱신 | 언마운트 시 `unsubscribe()` 호출 |
 
-### Supabase를 선택한 이유
+개발 모드의 React `StrictMode`는 정리 동작을 점검하기 위해 첫 마운트 시 Effect의 설정과 정리를 한 번 더 실행할 수 있습니다. 기록 저장 요청은 사용자가 제출할 때 폼 이벤트에서 실행됩니다.
 
-이 앱은 한 종류의 학습 기록을 만들고 조회·수정·삭제하는 서비스입니다. Supabase의 PostgreSQL 테이블 하나에 기록을 저장하고, 같은 서비스의 Auth로 게스트 세션을 만들 수 있어 별도 서버를 운영할 필요가 없었습니다. 평가자는 가입 양식을 작성하지 않아도 게스트로 접속해 체험할 수 있습니다.
+### Supabase 선택 근거와 연동 사례
 
-[테이블과 접근 정책](supabase/schema.sql)에 기록을 만든 사람의 `user_id`를 저장하고, 현재 로그인 사용자의 ID와 일치하는 행에만 읽기·쓰기 권한을 줍니다. [Supabase 연동 코드](src/lib/entries.js)에서 이 테이블을 사용하므로 React에선 입력과 화면 상태를 관리하는 데 집중할 수 있습니다.
+- **한 테이블로 CRUD를 구현할 수 있습니다.** 학습 기록의 제목·기술·내용을 PostgreSQL의 `study_entries`에 넣고 Supabase JS SDK로 등록·조회·수정·삭제합니다. GitHub Pages에 React 정적 파일을 배포하면서 DB와 인증은 Supabase에서 운영할 수 있습니다.
+- **가입 양식 없이 평가할 수 있습니다.** Supabase Auth의 익명 로그인으로 새 브라우저에서 게스트 세션을 만들 수 있습니다. [schema.sql](supabase/schema.sql)의 RLS 정책이 세션의 `auth.uid()`와 행의 `user_id`를 비교해 본인 기록만 접근하도록 제한합니다.
+- **익명 로그인 설정 사례.** 게스트 로그인을 제공하려면 프로젝트에서 ‘Allow anonymous sign-ins’를 켜고 저장해야 했습니다. 꺼져 있으면 [오류 처리](src/lib/supabase.js)가 `anonymous_provider_disabled` 또는 `signup_disabled`를 게스트 로그인 설정 안내로 바꿉니다. 설정 반영 여부는 [배포 후 설정 검사](scripts/check-live.mjs)와 [기존 공개 검수에서 확인한 게스트 로그인 HTTP 200](docs/deployment-verification.md#실제-supabase-응답-확인)으로 확인합니다.
+- **배포 환경변수 확인 방법.** 로컬은 `.env`, GitHub Pages는 Actions Variables에서 URL과 공개 키를 각각 읽습니다. 배포 환경변수가 누락되면 [워크플로](.github/workflows/pages.yml)의 배포 단계가 건너뛰어집니다. [Vite 설정](vite.config.js)은 공개 키 형식을 빌드 시 검사합니다.
 
 ### 보너스 과제
 
