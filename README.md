@@ -10,6 +10,9 @@ NAM1-2 ‘버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만
 - [초보자용 미션 보충설명 (PDF)](docs/NAM1-2-beginner-guide.pdf) · 화면 이동, 제목 입력과 미리보기, Supabase 저장, 평가 질문과 답변을 그림과 함께 설명합니다.
 - [공개 배포 실동작 재검수](docs/deployment-verification.md) · 2026년 12월 20일 공개 사이트의 화면 변화와 실제 Supabase 응답을 기록했습니다.
 
+- [초등학생도 이해하는 그림 발표자료 (한글)](docs/NAM1-2-picture-presentation.hwpx) · 그대로 읽는 대본과 시연 순서, 예상 질문을 정리했습니다.
+- [미션 종합 검수표 (그림)](docs/NAM1-2-final-review.png) · 필수 기능 8개, 학습 목표 5개, 보너스 3개의 확인 근거입니다.
+
 ## 기술 스택
 
 React 19, JavaScript, React Router 7, Vite 7, 순수 CSS, Supabase Database 및 Auth를 사용합니다. Node.js 22.12 이상과 npm이 필요합니다. Windows에서는 PowerShell 정책 때문에 npm 명령이 막히면 같은 명령에서 `npm`을 `npm.cmd`로 바꾸세요.
